@@ -13,6 +13,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.ModifyArg;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
@@ -21,6 +22,8 @@ public abstract class MixinGui
 {
     @Unique
     private DeltaTracker deltaTracker;
+    @Unique
+    private int airRowTop = 0;
 
     @Inject(method="render", at=@At(value="HEAD"))
     public void onRender(GuiGraphics guiGraphics, DeltaTracker deltaTracker, CallbackInfo ci)
@@ -45,6 +48,13 @@ public abstract class MixinGui
     {
         var event = new RenderGuiEvent.Pre(RenderGuiEvent.Type.AIR, (Gui)(Object)this, guiGraphics, this.deltaTracker, guiGraphics.guiWidth(), guiGraphics.guiHeight(), rightTop - 10);
         EventManager.fire(event);
-        return event.getRowTop() + 10;
+        airRowTop = event.getRowTop();
+        return rightTop;
+    }
+
+    @ModifyArg(method="renderPlayerHealth", at=@At(value="INVOKE", target="Lnet/minecraft/client/gui/GuiGraphics;blitSprite(Lnet/minecraft/resources/ResourceLocation;IIII)V"), index = 2, require = 2)
+    private int onRenderAirSprite(int j)
+    {
+        return airRowTop;
     }
 }

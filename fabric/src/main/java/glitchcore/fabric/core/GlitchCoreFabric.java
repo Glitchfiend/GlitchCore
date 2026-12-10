@@ -21,7 +21,6 @@ import net.fabricmc.fabric.api.event.registry.FabricRegistry;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 
 import java.lang.reflect.Field;
@@ -78,13 +77,10 @@ public class GlitchCoreFabric implements ModInitializer
 
     private static void postRegisterEvents()
     {
-        // We use LOADERS to ensure objects are registered at the correct time relative to each other
-        for (Identifier registryName : BuiltInRegistries.LOADERS.keySet())
+        for (Registry<?> registry : BuiltInRegistries.REGISTRY)
         {
-            ResourceKey<? extends Registry<?>> registryKey = ResourceKey.createRegistryKey(registryName);
-            BuiltInRegistries.REGISTRY.get(registryName).ifPresent(registry -> {
-                EventManager.fire(new RegistryEvent(registryKey, (location, value) -> Registry.register((Registry<? super Object>)registry.value(), location, value)));
-            });
+            ResourceKey<? extends Registry<?>> registryKey = registry.key();
+            EventManager.fire(new RegistryEvent(registryKey, (location, value) -> Registry.register((Registry<? super Object>)registry, location, value)));
         }
     }
 }

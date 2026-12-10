@@ -7,7 +7,6 @@ package glitchcore.fabric.mixin.client;
 import glitchcore.event.EventManager;
 import glitchcore.event.client.RenderHudEvent;
 import net.minecraft.client.DeltaTracker;
-import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.Hud;
 import net.minecraft.world.entity.player.Player;
@@ -28,13 +27,13 @@ public abstract class MixinHud
     private DeltaTracker deltaTracker;
 
     @Inject(method="extractRenderState", at=@At(value="HEAD"), remap = false)
-    public void onExtractRenderState(GuiGraphicsExtractor p_282884_, DeltaTracker deltaTracker, CallbackInfo ci)
+    public void onExtractRenderState(GuiGraphicsExtractor guiGraphics, CallbackInfo ci)
     {
-        this.deltaTracker = deltaTracker;
+        this.deltaTracker = guiGraphics.deltaTracker();
     }
 
     @Inject(method="extractCameraOverlays", at=@At(value="INVOKE", target="net/minecraft/client/player/LocalPlayer.getTicksFrozen()I"), remap = false)
-    private void onExtractCameraOverlays(GuiGraphicsExtractor guiGraphics, DeltaTracker p_348538_, CallbackInfo ci)
+    private void onExtractCameraOverlays(GuiGraphicsExtractor guiGraphics, CallbackInfo ci)
     {
         EventManager.fire(new RenderHudEvent.Pre(RenderHudEvent.Type.FROSTBITE, (Hud)(Object)this, guiGraphics, this.deltaTracker, guiGraphics.guiWidth(), guiGraphics.guiHeight()));
     }

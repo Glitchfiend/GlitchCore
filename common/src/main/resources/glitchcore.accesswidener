@@ -1,8 +1,5 @@
 accessWidener v1 official
 
-# Registry ordering
-accessible field net/minecraft/core/registries/BuiltInRegistries LOADERS Ljava/util/Map;
-
 # Packet handling
 accessible method net/minecraft/util/thread/BlockableEventLoop submitAsync (Ljava/lang/Runnable;)Ljava/util/concurrent/CompletableFuture;
 

@@ -11,7 +11,7 @@
     "impl.MixinRenderHelper"
   ],
   "client": [
-    "client.MixinAbstractContainerScreen",
+    "client.MixinSlotWidget",
     "client.MixinHud",
     "client.MixinGuiGraphicsExtractor",
     "impl.client.MixinPacketHandler"
